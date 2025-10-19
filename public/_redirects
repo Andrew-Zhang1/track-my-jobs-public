@@ -1,0 +1,6 @@
+# API routes get priority over SPA catch-all
+/api/gemini/*      /.netlify/functions/api-gemini     200
+/api/supabase/*    /.netlify/functions/api-supabase   200
+
+# SPA routing - everything else goes to index.html
+/*                /index.html                        200

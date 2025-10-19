@@ -1,0 +1,22 @@
+Objective:
+Create an internal tool that allows me to track and manage my job applications.
+	
+Requirements
+	- Workflows data requirements
+		○ There are two types of workflows: Job applications and recruiter engagement. 
+		○ Job applications must have fields of: URL, role name, role summary (2 sentences), company, location, employment type, skills required, priority (high, medium), status (not yet applied, applied, interviewing, rejected), job application expiry date, job listing date, job application date,
+		○ Recruiter engagement must have fields of: company name, recruiter name, status (not yet engaged, engaged, followed up once, followed up twice, ignored), date of last contact, priority (high, medium) 
+	- Dashboard
+		○ The dashboard must give me a high level overview of:
+			§ job applications not yet applied, job applications applied, job applications nearing expiry date
+			§ Recruiters with date of last contact >3 days but status =! ignored
+	- Kanban Board
+		○ There should be a kanban board to easily manage the statuses of these roles
+		○ Job applications and recruiter engagements should both be tickets visible on the board
+		○ User must be able to click and drag tickets to update status
+		○ There should be filtering functionality on: company, status, workflow type, priority
+	- Tabular view
+		○ This allows user to perform Create, Read, Update and Delete operations on all the workflow data
+	- Create workflow form
+		○ This should be a webform that will allow the user to create new data entries
+		○ There should be an auto-complete field that allows the user to select a workflow type, paste a URL and allow an AI agent to try to autocomplete all the details. 

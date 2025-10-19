@@ -1,0 +1,467 @@
+openapi: 3.0.3
+info:
+  title: Apply Buddy Dash API
+  description: Secure client-side API endpoints for job application tracking with AI-powered job details extraction
+  version: 1.0.0
+  contact:
+    name: Secure API Architecture
+    description: "Restructured to prevent secrets exposure in client-side code"
+servers:
+  - url: https://your-netlify-site.netlify.app/api
+    description: Production Netlify Functions
+  - url: http://localhost:8888/api
+    description: Development Netlify Dev server
+  - url: http://localhost:8080/api
+    description: Development Vite proxy
+
+components:
+  schemas:
+    JobApplication:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the job application
+        job_url:
+          type: string
+          format: uri
+          description: URL of the job posting
+        role_name:
+          type: string
+          description: Job title/role name
+        company:
+          type: string
+          description: Company name
+        location:
+          type: string
+          description: Job location
+        employment_type:
+          type: string
+          enum: [full-time, part-time, contract, freelance, internship]
+          description: Type of employment
+        priority:
+          type: string
+          enum: [high, medium]
+          description: Priority level for the application
+        listing_date:
+          type: string
+          format: date
+          description: Date the job was listed
+        expiry_date:
+          type: string
+          format: date
+          description: Application expiry date
+        application_date:
+          type: string
+          format: date
+          description: Date the application was submitted
+        role_summary:
+          type: string
+          description: Summary of the role
+        skills:
+          type: array
+          items:
+            type: string
+          description: Required skills for the job
+        status:
+          type: string
+          enum: [not yet applied, applied, interviewing, rejected, accepted]
+          description: Current status of the application
+        notes:
+          type: string
+          description: Additional notes
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+      required:
+        - job_url
+        - role_name
+        - company
+        - user_id
+
+    RecruiterEngagement:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the engagement
+        company:
+          type: string
+          description: Recruiter company name
+        recruiter_name:
+          type: string
+          description: Recruiter's name
+        recruiter_url:
+          type: string
+          format: uri
+          description: Link to recruiter's profile
+        priority:
+          type: string
+          enum: [high, medium]
+          description: Priority level
+        last_contact_date:
+          type: string
+          format: date
+          description: Last contact date
+        engagement_date:
+          type: string
+          format: date
+          description: Initial engagement date
+        status:
+          type: string
+          enum: [active, inactive, contacted, following-up]
+          description: Engagement status
+        notes:
+          type: string
+          description: Notes about the engagement
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+      required:
+        - company
+        - recruiter_name
+        - user_id
+
+    JobDetails:
+      type: object
+      properties:
+        roleName:
+          type: string
+          description: Extracted job title
+        company:
+          type: string
+          description: Extracted company name
+        location:
+          type: string
+          description: Extracted job location
+        employmentType:
+          type: string
+          enum: [full-time, part-time, contract, freelance, internship]
+          description: Extracted employment type
+        roleSummary:
+          type: string
+          description: Extracted role summary
+        skills:
+          type: array
+          items:
+            type: string
+          description: Extracted required skills
+        jobListingDate:
+          type: string
+          format: date
+          description: Job listing date
+        applicationExpiryDate:
+          type: string
+          format: date
+          description: Application expiry date
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+
+  requestBodies:
+    CreateJobApplication:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              job_url:
+                type: string
+                format: uri
+              role_name:
+                type: string
+              company:
+                type: string
+              location:
+                type: string
+              employment_type:
+                type: string
+                enum: [full-time, part-time, contract, freelance, internship]
+              priority:
+                type: string
+                enum: [high, medium]
+              listing_date:
+                type: string
+                format: date
+              expiry_date:
+                type: string
+                format: date
+              application_date:
+                type: string
+                format: date
+              role_summary:
+                type: string
+              skills:
+                type: array
+                items:
+                  type: string
+              notes:
+                type: string
+            required:
+              - job_url
+              - role_name
+              - company
+
+    CreateRecruiterEngagement:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              company:
+                type: string
+              recruiter_name:
+                type: string
+              recruiter_url:
+                type: string
+                format: uri
+              priority:
+                type: string
+                enum: [high, medium]
+              last_contact_date:
+                type: string
+                format: date
+              engagement_date:
+                type: string
+                format: date
+              notes:
+                type: string
+            required:
+              - company
+              - recruiter_name
+
+    ExtractJobDetails:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              url:
+                type: string
+                format: uri
+                description: URL of the job posting to analyze
+            required:
+              - url
+
+    UpdateStatus:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+                description: New status for the item
+            required:
+              - status
+
+paths:
+  /supabase/job-applications:
+    get:
+      summary: Get all job applications
+      description: Retrieve a list of all job applications for the authenticated user
+      operationId: getJobApplications
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobApplication'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Create a new job application
+      description: Add a new job application to the system
+      operationId: createJobApplication
+      requestBody:
+        $ref: '#/components/requestBodies/CreateJobApplication'
+      responses:
+        '201':
+          description: Job application created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobApplication'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /supabase/job-applications/{id}:
+    patch:
+      summary: Update job application status
+      description: Update the status of a specific job application
+      operationId: updateJobApplicationStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique identifier of the job application
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateStatus'
+      responses:
+        '200':
+          description: Status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobApplication'
+        '404':
+          description: Job application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /supabase/recruiter-engagements:
+    get:
+      summary: Get all recruiter engagements
+      description: Retrieve a list of all recruiter engagements for the authenticated user
+      operationId: getRecruiterEngagements
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecruiterEngagement'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Create a new recruiter engagement
+      description: Add a new recruiter engagement to the system
+      operationId: createRecruiterEngagement
+      requestBody:
+        $ref: '#/components/requestBodies/CreateRecruiterEngagement'
+      responses:
+        '201':
+          description: Recruiter engagement created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecruiterEngagement'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /supabase/recruiter-engagements/{id}:
+    patch:
+      summary: Update recruiter engagement status
+      description: Update the status of a specific recruiter engagement
+      operationId: updateRecruiterEngagementStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique identifier of the recruiter engagement
+      requestBody:
+        $ref: '#/components/requestBodies/UpdateStatus'
+      responses:
+        '200':
+          description: Status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecruiterEngagement'
+        '404':
+          description: Recruiter engagement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /gemini/extract-job-details:
+    post:
+      summary: Extract job details from URL
+      description: Use AI to analyze a job posting URL and extract structured information
+      operationId: extractJobDetails
+      requestBody:
+        $ref: '#/components/requestBodies/ExtractJobDetails'
+      responses:
+        '200':
+          description: Job details extracted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetails'
+        '400':
+          description: Invalid URL or extraction failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+security:
+  - ApiKeyAuth: []
+
+tags:
+  - name: Job Applications
+    description: Operations for managing job applications
+  - name: Recruiter Engagements
+    description: Operations for managing recruiter relationships
+  - name: AI Services
+    description: AI-powered job analysis tools
